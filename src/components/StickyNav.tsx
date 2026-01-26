@@ -57,7 +57,7 @@ export const StickyNav = ({ cartItemsCount, onCartClick }: StickyNavProps) => {
                 <span>ELEMENTS</span>
                 <ChevronDown className="h-4 w-4" />
               </a>
-              <a href="#" className="bg-orange-500 text-white px-4 py-2 rounded font-medium hover:bg-orange-600">
+              <a href="#" className="bg-white text-blue-600 px-4 py-2 rounded font-medium hover:bg-gray-100">
                 BUY NOW
               </a>
             </nav>

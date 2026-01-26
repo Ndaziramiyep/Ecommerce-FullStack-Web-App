@@ -130,7 +130,7 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch }: HeaderProps) =
                     <option>Fashion</option>
                     <option>Home & Garden</option>
                   </select>
-                  <button className="px-6 py-3 bg-orange-500 text-white rounded-r-full hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-300">
+                  <button className="px-6 py-3 bg-white text-blue-600 rounded-r-full hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-300">
                     <Search className="h-5 w-5" />
                   </button>
                 </div>
@@ -202,7 +202,7 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch }: HeaderProps) =
                 <span>ELEMENTS</span>
                 <ChevronDown className="h-4 w-4" />
               </a>
-              <a href="#" className="bg-orange-500 text-white px-4 py-2 rounded font-medium hover:bg-orange-600">
+              <a href="#" className="bg-white text-blue-600 px-4 py-2 rounded font-medium hover:bg-gray-100">
                 BUY NOW
               </a>
             </div>
