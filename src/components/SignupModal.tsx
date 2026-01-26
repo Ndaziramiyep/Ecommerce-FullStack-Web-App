@@ -8,7 +8,6 @@ interface SignupModalProps {
 
 export const SignupModal = ({ isOpen, onClose }: SignupModalProps) => {
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -64,30 +63,21 @@ export const SignupModal = ({ isOpen, onClose }: SignupModalProps) => {
             Signup today for free and be the first to hear of special promotions, new arrivals, designer and offers news.
           </p>
 
-          {/* Email and Password Form */}
-          <div className="w-full max-w-md mb-4 md:mb-6 space-y-2">
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-              <div className="flex-1 relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-gray-400" />
-                <input
-                  type="email"
-                  placeholder="Your email address"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-8 md:pl-10 pr-4 py-2 md:py-3 text-gray-900 bg-white rounded sm:rounded-l sm:rounded-r-none focus:outline-none text-sm md:text-base"
-                />
-              </div>
-              <button className="bg-blue-600 text-white px-4 md:px-8 py-2 md:py-3 rounded sm:rounded-l-none sm:rounded-r font-medium hover:bg-blue-700 transition-colors text-sm md:text-base">
-                SIGN UP
-              </button>
+          {/* Email Form */}
+          <div className="flex flex-col sm:flex-row w-full max-w-md mb-4 md:mb-6 gap-2 sm:gap-0">
+            <div className="flex-1 relative">
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 md:h-5 md:w-5 text-gray-400" />
+              <input
+                type="email"
+                placeholder="Your email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full pl-8 md:pl-10 pr-4 py-2 md:py-3 text-gray-900 bg-white rounded sm:rounded-l sm:rounded-r-none focus:outline-none text-sm md:text-base"
+              />
             </div>
-            <input
-              type="password"
-              placeholder="Create password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 md:py-3 text-gray-900 bg-white rounded focus:outline-none text-sm md:text-base"
-            />
+            <button className="bg-blue-600 text-white px-4 md:px-8 py-2 md:py-3 rounded sm:rounded-l-none sm:rounded-r font-medium hover:bg-blue-700 transition-colors text-sm md:text-base">
+              SIGN UP
+            </button>
           </div>
 
           {/* Don't show again checkbox */}
