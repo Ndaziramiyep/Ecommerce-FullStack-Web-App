@@ -12,11 +12,7 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    try {
-      onAddToCart(product);
-    } catch (error) {
-      console.error('Failed to add product to cart:', error);
-    }
+    navigate(`/product/${product.id}`);
   };
 
   const handleProductClick = () => {

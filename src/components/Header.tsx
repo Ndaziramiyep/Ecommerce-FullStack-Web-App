@@ -164,7 +164,7 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch }: HeaderProps) =
                   )}
                 </div>
                 <div className="text-right">
-                  <div className="text-sm">{cartItemsCount} Cart</div>
+                  {/* <div className="text-sm">{cartItemsCount} Cart</div> */}
                   <div className="font-semibold">$0.00</div>
                 </div>
               </button>
