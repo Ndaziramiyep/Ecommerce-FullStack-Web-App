@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import type { Category } from '../types';
 
 interface CategoryGridProps {
@@ -5,6 +6,12 @@ interface CategoryGridProps {
 }
 
 export const CategoryGrid = ({ categories }: CategoryGridProps) => {
+  const navigate = useNavigate();
+
+  const handleCategoryClick = (categoryName: string) => {
+    navigate(`/category/${categoryName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`);
+  };
+
   return (
     <section className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -15,7 +22,7 @@ export const CategoryGrid = ({ categories }: CategoryGridProps) => {
             <button
               key={category.id}
               className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-all hover:scale-105 text-left w-full border border-gray-200"
-              onClick={() => console.log(`Filter by ${category.name}`)}
+              onClick={() => handleCategoryClick(category.name)}
             >
               <img
                 src={category.image}
