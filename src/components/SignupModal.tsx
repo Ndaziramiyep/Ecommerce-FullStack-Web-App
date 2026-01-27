@@ -17,7 +17,9 @@ export const SignupModal = ({ isOpen, onClose }: SignupModalProps) => {
     }
   }, [isOpen]);
 
-  const handleClose = () => {
+  const handleClose = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     setIsVisible(false);
     setTimeout(() => {
       onClose();
@@ -48,7 +50,8 @@ export const SignupModal = ({ isOpen, onClose }: SignupModalProps) => {
         {/* Close Button */}
         <button 
           onClick={handleClose}
-          className="absolute top-2 right-2 md:top-4 md:right-4 p-2 text-white hover:bg-white hover:bg-opacity-20 rounded z-10 transition-colors"
+          className="absolute top-2 right-2 md:top-4 md:right-4 p-2 text-white hover:bg-white hover:bg-opacity-20 rounded z-50 transition-colors cursor-pointer"
+          type="button"
         >
           <X className="h-5 w-5 md:h-6 md:w-6" />
         </button>
