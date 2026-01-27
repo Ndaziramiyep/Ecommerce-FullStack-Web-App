@@ -4,9 +4,10 @@ import { X, Eye, EyeOff } from 'lucide-react';
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSwitchToRegister?: () => void;
 }
 
-export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
+export const LoginModal = ({ isOpen, onClose, onSwitchToRegister }: LoginModalProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -97,6 +98,19 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
             <button className="w-full bg-blue-600 text-white py-3 rounded font-medium hover:bg-blue-700 transition-colors text-sm md:text-base">
               LOG IN
             </button>
+
+            {/* Register Link */}
+            <div className="text-center mt-6">
+              <p className="text-gray-600 text-sm md:text-base">
+                Don't have an account?{' '}
+                <button 
+                  onClick={onSwitchToRegister}
+                  className="text-blue-600 hover:text-blue-700 font-medium hover:underline bg-none border-none cursor-pointer"
+                >
+                  Create Account
+                </button>
+              </p>
+            </div>
           </div>
         </div>
       </div>

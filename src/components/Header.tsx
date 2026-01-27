@@ -1,19 +1,18 @@
 import { ShoppingCart, User, Menu, ChevronDown, Search, Heart, Plus } from 'lucide-react';
-import { LoginModal } from './LoginModal';
 import { useState } from 'react';
 
 interface HeaderProps {
   cartItemsCount: number;
   onCartClick: () => void;
   onSearch: (query: string) => void;
+  onLoginClick?: () => void;
 }
 
-export const Header = ({ cartItemsCount, onCartClick, onSearch }: HeaderProps) => {
+export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick }: HeaderProps) => {
   const [currency, setCurrency] = useState('$ Dollar (US)');
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('menu');
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   return (
     <>
@@ -138,7 +137,7 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch }: HeaderProps) =
 
             <div className="flex items-center space-x-6">
               <button 
-                onClick={() => setIsLoginModalOpen(true)}
+                onClick={onLoginClick}
                 className="flex items-center space-x-2 bg-blue-700 px-4 py-2 rounded hover:bg-blue-800 transition-colors"
               >
                 <User className="h-5 w-5" />
@@ -217,7 +216,7 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch }: HeaderProps) =
             {/* Login Section */}
             <div className="bg-blue-600 text-white p-4">
               <button 
-                onClick={() => setIsLoginModalOpen(true)}
+                onClick={onLoginClick}
                 className="flex items-center justify-between w-full"
               >
                 <div className="flex items-center space-x-2">
@@ -350,11 +349,6 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch }: HeaderProps) =
           </div>
         </div>
       )}
-      
-      <LoginModal 
-        isOpen={isLoginModalOpen} 
-        onClose={() => setIsLoginModalOpen(false)} 
-      />
     </>
   );
 };
