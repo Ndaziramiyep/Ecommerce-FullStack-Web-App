@@ -9,6 +9,7 @@ import { ProductFilters } from './components/ProductFilters';
 import { SignupModal } from './components/SignupModal';
 import { LoginModal } from './components/LoginModal';
 import { RegisterModal } from './components/RegisterModal';
+import { CheckoutPage } from './pages/CheckoutPage';
 import { useCart } from './hooks/useCart';
 import { products, categories } from './data/products';
 
@@ -36,6 +37,7 @@ function App() {
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState('home');
   const [filters, setFilters] = useState({
     category: '',
     priceRange: [0, 1000] as [number, number],
@@ -90,6 +92,51 @@ function App() {
   const uniqueCategories = useMemo(() => 
     Array.from(new Set(products.map(p => p.category))), [products]
   );
+
+  if (currentPage === 'checkout') {
+    return (
+      <>
+        <CheckoutPage
+          cartItemsCount={getTotalItems}
+          onCartClick={() => setIsCartOpen(true)}
+          onSearch={setSearchQuery}
+          onLoginClick={() => setIsLoginModalOpen(true)}
+        />
+        
+        <CartSidebar
+          isOpen={isCartOpen}
+          onClose={() => setIsCartOpen(false)}
+          cartItems={cartItems}
+          onUpdateQuantity={updateQuantity}
+          onRemoveItem={removeFromCart}
+          totalPrice={getTotalPrice}
+        />
+
+        <SignupModal
+          isOpen={isSignupModalOpen}
+          onClose={() => setIsSignupModalOpen(false)}
+        />
+
+        <LoginModal
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+          onSwitchToRegister={() => {
+            setIsLoginModalOpen(false);
+            setIsRegisterModalOpen(true);
+          }}
+        />
+
+        <RegisterModal
+          isOpen={isRegisterModalOpen}
+          onClose={() => setIsRegisterModalOpen(false)}
+          onSwitchToLogin={() => {
+            setIsRegisterModalOpen(false);
+            setIsLoginModalOpen(true);
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -184,6 +231,7 @@ function App() {
         onUpdateQuantity={updateQuantity}
         onRemoveItem={removeFromCart}
         totalPrice={getTotalPrice}
+        onCheckout={() => setCurrentPage('checkout')}
       />
 
       <SignupModal

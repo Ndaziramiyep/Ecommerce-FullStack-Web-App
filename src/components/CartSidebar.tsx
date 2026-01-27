@@ -8,6 +8,7 @@ interface CartSidebarProps {
   onUpdateQuantity: (productId: number, quantity: number) => void;
   onRemoveItem: (productId: number) => void;
   totalPrice: number;
+  onCheckout?: () => void;
 }
 
 export const CartSidebar = ({
@@ -16,7 +17,8 @@ export const CartSidebar = ({
   cartItems,
   onUpdateQuantity,
   onRemoveItem,
-  totalPrice
+  totalPrice,
+  onCheckout
 }: CartSidebarProps) => {
   if (!isOpen) return null;
 
@@ -100,7 +102,13 @@ export const CartSidebar = ({
                 Total: ${totalPrice.toFixed(2)}
               </span>
             </div>
-            <button className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors">
+            <button 
+              onClick={() => {
+                onCheckout?.();
+                onClose();
+              }}
+              className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors"
+            >
               Checkout
             </button>
           </div>
