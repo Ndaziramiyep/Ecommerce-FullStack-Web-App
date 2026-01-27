@@ -1,22 +1,20 @@
 import { Star, ShoppingCart } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import type { Product } from '../types';
 
 interface ProductCardProps {
   product: Product;
   onAddToCart: (product: Product) => void;
+  onProductClick?: (productId: number) => void;
 }
 
-export const ProductCard = ({ product }: ProductCardProps) => {
-  const navigate = useNavigate();
-
+export const ProductCard = ({ product, onAddToCart, onProductClick }: ProductCardProps) => {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    navigate(`/product/${product.id}`);
+    onAddToCart(product);
   };
 
   const handleProductClick = () => {
-    navigate(`/product/${product.id}`);
+    onProductClick?.(product.id);
   };
 
   return (

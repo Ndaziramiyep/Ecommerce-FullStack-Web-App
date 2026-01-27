@@ -6,9 +6,12 @@ interface HeaderProps {
   onCartClick: () => void;
   onSearch: (query: string) => void;
   onLoginClick?: () => void;
+  onHomeClick?: () => void;
+  onShopClick?: () => void;
+  onCheckoutClick?: () => void;
 }
 
-export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick }: HeaderProps) => {
+export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick, onHomeClick, onShopClick, onCheckoutClick }: HeaderProps) => {
   const [currency, setCurrency] = useState('$ Dollar (US)');
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -69,9 +72,9 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick }: 
               <Menu className="h-6 w-6" />
             </button>
             
-            <a href="/" className="text-2xl font-bold text-white">
+            <button onClick={onHomeClick} className="text-2xl font-bold text-white">
               kapee.
-            </a>
+            </button>
             
             <div className="flex items-center space-x-4">
               <User className="h-6 w-6" />
@@ -108,9 +111,9 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick }: 
           {/* Desktop Header */}
           <div className="hidden lg:flex items-center justify-between h-20">
             <div className="flex items-center">
-              <a href="/" className="text-3xl font-bold text-white">
+              <button onClick={onHomeClick} className="text-3xl font-bold text-white">
                 kapee.
-              </a>
+              </button>
             </div>
             
             <div className="flex-1 max-w-2xl mx-8">
@@ -180,14 +183,14 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick }: 
               <span className="font-semibold text-gray-800">SHOP BY DEPARTMENT</span>
             </div>
             <div className="flex items-center space-x-8 ml-8">
-              <a href="#" className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 font-medium">
+              <button onClick={onHomeClick} className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 font-medium">
                 <span>HOME</span>
                 <ChevronDown className="h-4 w-4" />
-              </a>
-              <a href="#" className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 font-medium">
+              </button>
+              <button onClick={onShopClick} className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 font-medium">
                 <span>SHOP</span>
                 <ChevronDown className="h-4 w-4" />
-              </a>
+              </button>
               <a href="#" className="flex items-center space-x-1 text-gray-700 hover:text-blue-600 font-medium">
                 <span>PAGES</span>
                 <ChevronDown className="h-4 w-4" />
@@ -200,9 +203,9 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick }: 
                 <span>ELEMENTS</span>
                 <ChevronDown className="h-4 w-4" />
               </a>
-              <a href="#" className="bg-white text-blue-600 px-4 py-2 rounded font-medium hover:bg-gray-100">
-                BUY NOW
-              </a>
+              <button onClick={onCheckoutClick} className="bg-blue-600 text-white px-4 py-2 rounded font-medium hover:bg-blue-700">
+                CHECKOUT
+              </button>
             </div>
           </div>
         </div>
@@ -249,14 +252,14 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick }: 
                 <>
                   <div className="border-b border-gray-200">
                     <div className="flex items-center justify-between p-4">
-                      <span className="font-medium text-gray-800">HOME</span>
+                      <button onClick={onHomeClick} className="font-medium text-gray-800">HOME</button>
                       <Plus className="h-4 w-4 text-gray-400" />
                     </div>
                   </div>
                   
                   <div className="border-b border-gray-200">
                     <div className="p-4">
-                      <span className="font-medium text-gray-800">SHOP</span>
+                      <button onClick={onShopClick} className="font-medium text-gray-800">SHOP</button>
                     </div>
                   </div>
                   

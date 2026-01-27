@@ -5,9 +5,12 @@ import { LoginModal } from './LoginModal';
 interface StickyNavProps {
   cartItemsCount: number;
   onCartClick: () => void;
+  onHomeClick?: () => void;
+  onShopClick?: () => void;
+  onCheckoutClick?: () => void;
 }
 
-export const StickyNav = ({ cartItemsCount, onCartClick }: StickyNavProps) => {
+export const StickyNav = ({ cartItemsCount, onCartClick, onHomeClick, onShopClick, onCheckoutClick }: StickyNavProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
@@ -30,21 +33,21 @@ export const StickyNav = ({ cartItemsCount, onCartClick }: StickyNavProps) => {
           <div className="flex items-center justify-between h-14">
             {/* Logo */}
             <div className="flex items-center">
-              <a href="/" className="text-2xl font-bold text-white">
+              <button onClick={onHomeClick} className="text-2xl font-bold text-white">
                 kapee.
-              </a>
+              </button>
             </div>
             
             {/* Navigation Menu */}
             <nav className="hidden md:flex items-center space-x-8">
-              <a href="#" className="flex items-center space-x-1 hover:text-blue-200 font-medium">
+              <button onClick={onHomeClick} className="flex items-center space-x-1 hover:text-blue-200 font-medium">
                 <span>HOME</span>
                 <ChevronDown className="h-4 w-4" />
-              </a>
-              <a href="#" className="flex items-center space-x-1 hover:text-blue-200 font-medium">
+              </button>
+              <button onClick={onShopClick} className="flex items-center space-x-1 hover:text-blue-200 font-medium">
                 <span>SHOP</span>
                 <ChevronDown className="h-4 w-4" />
-              </a>
+              </button>
               <a href="#" className="flex items-center space-x-1 hover:text-blue-200 font-medium">
                 <span>PAGES</span>
                 <ChevronDown className="h-4 w-4" />
@@ -57,9 +60,9 @@ export const StickyNav = ({ cartItemsCount, onCartClick }: StickyNavProps) => {
                 <span>ELEMENTS</span>
                 <ChevronDown className="h-4 w-4" />
               </a>
-              <a href="#" className="bg-white text-blue-600 px-4 py-2 rounded font-medium hover:bg-gray-100">
-                BUY NOW
-              </a>
+              <button onClick={onCheckoutClick} className="bg-white text-blue-600 px-4 py-2 rounded font-medium hover:bg-gray-100">
+                CHECKOUT
+              </button>
             </nav>
 
             {/* Right Side */}

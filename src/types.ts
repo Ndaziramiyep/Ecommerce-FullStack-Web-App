@@ -9,6 +9,9 @@ export interface Product {
   reviews: number;
   isNew?: boolean;
   isSale?: boolean;
+  colors?: string[];
+  sizes?: string[];
+  brand?: string;
 }
 
 export interface CartItem extends Product {

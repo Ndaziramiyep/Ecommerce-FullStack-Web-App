@@ -10,6 +10,7 @@ import { SignupModal } from './components/SignupModal';
 import { LoginModal } from './components/LoginModal';
 import { RegisterModal } from './components/RegisterModal';
 import { CheckoutPage } from './pages/CheckoutPage';
+import { CategoryPage } from './pages/CategoryPage';
 import { useCart } from './hooks/useCart';
 import { products, categories } from './data/products';
 
@@ -38,6 +39,7 @@ function App() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState('home');
+  const [currentCategory, setCurrentCategory] = useState('');
   const [filters, setFilters] = useState({
     category: '',
     priceRange: [0, 1000] as [number, number],
@@ -93,6 +95,88 @@ function App() {
     Array.from(new Set(products.map(p => p.category))), [products]
   );
 
+  const handleHomeClick = () => {
+    setCurrentPage('home');
+    setCurrentCategory('');
+    setSearchQuery('');
+  };
+
+  const handleShopClick = () => {
+    setCurrentPage('home');
+    setCurrentCategory('');
+    // Scroll to products section
+    setTimeout(() => {
+      const productsSection = document.querySelector('[data-products-section]');
+      productsSection?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
+  const handleCheckoutClick = () => {
+    setCurrentPage('checkout');
+  };
+
+  const handleProductClick = (productId: number) => {
+    // For now, just log the product click - you can implement product detail navigation later
+    console.log('Product clicked:', productId);
+  };
+
+  // Handle URL-based navigation
+  const handleCategoryNavigation = (categoryName: string) => {
+    setCurrentCategory(categoryName);
+    setCurrentPage('category');
+  };
+
+  if (currentPage === 'category') {
+    return (
+      <>
+        <CategoryPage
+          category={currentCategory}
+          cartItemsCount={getTotalItems}
+          onCartClick={() => setIsCartOpen(true)}
+          onSearch={setSearchQuery}
+          onLoginClick={() => setIsLoginModalOpen(true)}
+          onAddToCart={addToCart}
+          onHomeClick={handleHomeClick}
+          onShopClick={handleShopClick}
+          onCheckoutClick={handleCheckoutClick}
+        />
+        
+        <CartSidebar
+          isOpen={isCartOpen}
+          onClose={() => setIsCartOpen(false)}
+          cartItems={cartItems}
+          onUpdateQuantity={updateQuantity}
+          onRemoveItem={removeFromCart}
+          totalPrice={getTotalPrice}
+          onCheckout={() => setCurrentPage('checkout')}
+        />
+
+        <SignupModal
+          isOpen={isSignupModalOpen}
+          onClose={() => setIsSignupModalOpen(false)}
+        />
+
+        <LoginModal
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+          onSwitchToRegister={() => {
+            setIsLoginModalOpen(false);
+            setIsRegisterModalOpen(true);
+          }}
+        />
+
+        <RegisterModal
+          isOpen={isRegisterModalOpen}
+          onClose={() => setIsRegisterModalOpen(false)}
+          onSwitchToLogin={() => {
+            setIsRegisterModalOpen(false);
+            setIsLoginModalOpen(true);
+          }}
+        />
+      </>
+    );
+  }
+
   if (currentPage === 'checkout') {
     return (
       <>
@@ -101,6 +185,12 @@ function App() {
           onCartClick={() => setIsCartOpen(true)}
           onSearch={setSearchQuery}
           onLoginClick={() => setIsLoginModalOpen(true)}
+          cartItems={cartItems}
+          onUpdateQuantity={updateQuantity}
+          totalPrice={getTotalPrice}
+          onHomeClick={handleHomeClick}
+          onShopClick={handleShopClick}
+          onCheckoutClick={handleCheckoutClick}
         />
         
         <CartSidebar
@@ -145,16 +235,25 @@ function App() {
         onCartClick={() => setIsCartOpen(true)}
         onSearch={setSearchQuery}
         onLoginClick={() => setIsLoginModalOpen(true)}
+        onHomeClick={handleHomeClick}
+        onShopClick={handleShopClick}
+        onCheckoutClick={handleCheckoutClick}
       />
       
       <StickyNav
         cartItemsCount={getTotalItems}
         onCartClick={() => setIsCartOpen(true)}
+        onHomeClick={handleHomeClick}
+        onShopClick={handleShopClick}
+        onCheckoutClick={handleCheckoutClick}
       />
       
       <main>
         <HeroBanner />
-        <CategoryGrid categories={categories} />
+        <CategoryGrid 
+          categories={categories} 
+          onCategoryClick={handleCategoryNavigation}
+        />
         
         <section className="py-16" data-products-section>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -178,6 +277,7 @@ function App() {
                     key={product.id}
                     product={product}
                     onAddToCart={addToCart}
+                    onProductClick={handleProductClick}
                   />
                 ))}
               </div>

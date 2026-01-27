@@ -1,254 +1,260 @@
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { ChevronDown, Grid, List } from 'lucide-react';
+import { useState, useMemo } from 'react';
 import { Header } from '../components/Header';
+import { StickyNav } from '../components/StickyNav';
 import { ProductCard } from '../components/ProductCard';
+import { Filter, X } from 'lucide-react';
 import { products } from '../data/products';
-import { useCart } from '../hooks/useCart';
+import type { Product } from '../types';
 
-export const CategoryPage = () => {
-  const { category } = useParams();
-  const [sortBy, setSortBy] = useState('default');
-  const [viewMode, setViewMode] = useState('grid');
-  const { addToCart, getTotalItems } = useCart();
+interface CategoryPageProps {
+  category: string;
+  cartItemsCount?: number;
+  onCartClick?: () => void;
+  onSearch?: (query: string) => void;
+  onLoginClick?: () => void;
+  onAddToCart?: (product: Product) => void;
+  onHomeClick?: () => void;
+  onShopClick?: () => void;
+  onCheckoutClick?: () => void;
+}
 
-  const categoryProducts = products.filter(p => 
-    p.category.toLowerCase().includes(category?.toLowerCase() || '')
-  );
+export const CategoryPage = ({
+  category,
+  cartItemsCount = 0,
+  onCartClick = () => {},
+  onSearch = () => {},
+  onLoginClick = () => {},
+  onAddToCart = () => {},
+  onHomeClick = () => {},
+  onShopClick = () => {},
+  onCheckoutClick = () => {}
+}: CategoryPageProps) => {
+  const [filters, setFilters] = useState({
+    colors: [] as string[],
+    sizes: [] as string[],
+    brands: [] as string[],
+    priceRange: [0, 500] as [number, number],
+    sortBy: 'name'
+  });
+  const [showFilters, setShowFilters] = useState(false);
+
+  const categoryProducts = products.filter(p => p.category === category);
+
+  const filteredProducts = useMemo(() => {
+    let filtered = categoryProducts.filter(product => {
+      const matchesColor = filters.colors.length === 0 || 
+        (product.colors && product.colors.some(color => filters.colors.includes(color)));
+      const matchesSize = filters.sizes.length === 0 || 
+        (product.sizes && product.sizes.some(size => filters.sizes.includes(size)));
+      const matchesBrand = filters.brands.length === 0 || 
+        (product.brand && filters.brands.includes(product.brand));
+      const matchesPrice = product.price >= filters.priceRange[0] && product.price <= filters.priceRange[1];
+      
+      return matchesColor && matchesSize && matchesBrand && matchesPrice;
+    });
+
+    filtered.sort((a, b) => {
+      switch (filters.sortBy) {
+        case 'price-low': return a.price - b.price;
+        case 'price-high': return b.price - a.price;
+        case 'rating': return b.rating - a.rating;
+        default: return a.name.localeCompare(b.name);
+      }
+    });
+
+    return filtered;
+  }, [categoryProducts, filters]);
+
+  const allColors = [...new Set(categoryProducts.flatMap(p => p.colors || []))];
+  const allSizes = [...new Set(categoryProducts.flatMap(p => p.sizes || []))];
+  const allBrands = [...new Set(categoryProducts.map(p => p.brand).filter(Boolean))];
+
+  const handleFilterChange = (type: string, value: string) => {
+    setFilters(prev => ({
+      ...prev,
+      [type]: prev[type as keyof typeof prev].includes(value)
+        ? (prev[type as keyof typeof prev] as string[]).filter(item => item !== value)
+        : [...(prev[type as keyof typeof prev] as string[]), value]
+    }));
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      colors: [],
+      sizes: [],
+      brands: [],
+      priceRange: [0, 500],
+      sortBy: 'name'
+    });
+  };
 
   return (
     <div className="min-h-screen bg-white">
       <Header
-        cartItemsCount={getTotalItems}
-        onCartClick={() => {}}
-        onSearch={() => {}}
+        cartItemsCount={cartItemsCount}
+        onCartClick={onCartClick}
+        onSearch={onSearch}
+        onLoginClick={onLoginClick}
+        onHomeClick={onHomeClick}
+        onShopClick={onShopClick}
+        onCheckoutClick={onCheckoutClick}
       />
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Breadcrumb */}
-        <div className="flex items-center space-x-2 text-sm text-gray-500 mb-6">
-          <span>Home</span>
-          <span>/</span>
-          <span>Shop</span>
-          <span>/</span>
-          <span className="text-gray-900 capitalize">{category}</span>
+      <StickyNav
+        cartItemsCount={cartItemsCount}
+        onCartClick={onCartClick}
+        onHomeClick={onHomeClick}
+        onShopClick={onShopClick}
+        onCheckoutClick={onCheckoutClick}
+      />
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">{category}</h1>
+            <p className="text-gray-600 mt-2">{filteredProducts.length} products found</p>
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className="lg:hidden flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-md"
+            >
+              <Filter className="h-4 w-4" />
+              <span>Filters</span>
+            </button>
+            
+            <select
+              value={filters.sortBy}
+              onChange={(e) => setFilters(prev => ({ ...prev, sortBy: e.target.value }))}
+              className="px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="name">Sort by Name</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="rating">Highest Rated</option>
+            </select>
+          </div>
         </div>
 
-        {/* Page Title */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 capitalize">{category}</h1>
-        </div>
+        <div className="flex gap-8">
+          {/* Filters Sidebar */}
+          <div className={`w-64 space-y-6 ${showFilters ? 'block' : 'hidden lg:block'}`}>
+            <div className="bg-white p-6 rounded-lg border">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold text-gray-900">Filters</h3>
+                <button
+                  onClick={clearFilters}
+                  className="text-sm text-blue-600 hover:text-blue-700"
+                >
+                  Clear All
+                </button>
+              </div>
 
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Sidebar Filters */}
-          <div className="lg:w-1/4">
-            {/* Product Categories */}
-            <div className="mb-6">
-              <h3 className="flex items-center justify-between font-semibold text-gray-900 mb-4">
-                PRODUCT CATEGORIES
-                <ChevronDown className="h-4 w-4" />
-              </h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex justify-between">
-                  <span>Accessories</span>
-                  <span className="text-gray-500">(47)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>Bags & Backpacks</span>
-                  <span className="text-gray-500">(4)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>Beauty & Care</span>
-                  <span className="text-gray-500">(3)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>Jewellery</span>
-                  <span className="text-gray-500">(4)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>Shoes</span>
-                  <span className="text-gray-500">(2)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>Watches</span>
-                  <span className="text-gray-500">(4)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>Women</span>
-                  <span className="text-gray-500">(17)</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Filter by Price */}
-            <div className="mb-6">
-              <h3 className="flex items-center justify-between font-semibold text-gray-900 mb-4">
-                FILTER BY PRICE
-                <ChevronDown className="h-4 w-4" />
-              </h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex justify-between">
-                  <span>$0.00-$50.00</span>
-                  <span className="text-gray-500">(3)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>$50.00-$100.00</span>
-                  <span className="text-gray-500">(4)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>$100.00-$150.00</span>
-                  <span className="text-gray-500">(2)</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Filter by Color */}
-            <div className="mb-6">
-              <h3 className="flex items-center justify-between font-semibold text-gray-900 mb-4">
-                FILTER BY COLOR
-                <ChevronDown className="h-4 w-4" />
-              </h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 bg-black rounded mr-2"></div>
-                    <span>Black</span>
-                  </div>
-                  <span className="text-gray-500">(2)</span>
-                </li>
-                <li className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 bg-blue-600 rounded mr-2"></div>
-                    <span>Dark Blue</span>
-                  </div>
-                  <span className="text-gray-500">(3)</span>
-                </li>
-                <li className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 bg-red-600 rounded mr-2"></div>
-                    <span>Red</span>
-                  </div>
-                  <span className="text-gray-500">(2)</span>
-                </li>
-                <li className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 bg-white border rounded mr-2"></div>
-                    <span>White</span>
-                  </div>
-                  <span className="text-gray-500">(1)</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Filter by Size */}
-            <div className="mb-6">
-              <h3 className="flex items-center justify-between font-semibold text-gray-900 mb-4">
-                FILTER BY SIZE
-                <ChevronDown className="h-4 w-4" />
-              </h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex justify-between">
-                  <span>XS</span>
-                  <span className="text-gray-500">(1)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>S</span>
-                  <span className="text-gray-500">(1)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>M</span>
-                  <span className="text-gray-500">(1)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>L</span>
-                  <span className="text-gray-500">(2)</span>
-                </li>
-                <li className="flex justify-between">
-                  <span>XL</span>
-                  <span className="text-gray-500">(2)</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Average Rating */}
-            <div className="mb-6">
-              <h3 className="font-semibold text-gray-900 mb-4">AVERAGE RATING</h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-center">
-                  <div className="flex text-yellow-400 mr-2">
-                    {'★★★★★'.split('').map((star, i) => (
-                      <span key={i}>{star}</span>
+              {/* Colors */}
+              {allColors.length > 0 && (
+                <div className="mb-6">
+                  <h4 className="font-medium text-gray-900 mb-3">Colors</h4>
+                  <div className="space-y-2">
+                    {allColors.map(color => (
+                      <label key={color} className="flex items-center">
+                        <input
+                          type="checkbox"
+                          checked={filters.colors.includes(color)}
+                          onChange={() => handleFilterChange('colors', color)}
+                          className="mr-2"
+                        />
+                        <span className="text-sm text-gray-700">{color}</span>
+                      </label>
                     ))}
                   </div>
-                  <span className="text-gray-500">(4)</span>
-                </li>
-                <li className="flex items-center">
-                  <div className="flex text-yellow-400 mr-2">
-                    {'★★★★☆'.split('').map((star, i) => (
-                      <span key={i}>{star}</span>
+                </div>
+              )}
+
+              {/* Sizes */}
+              {allSizes.length > 0 && (
+                <div className="mb-6">
+                  <h4 className="font-medium text-gray-900 mb-3">Sizes</h4>
+                  <div className="grid grid-cols-3 gap-2">
+                    {allSizes.map(size => (
+                      <button
+                        key={size}
+                        onClick={() => handleFilterChange('sizes', size)}
+                        className={`px-3 py-2 text-sm border rounded ${
+                          filters.sizes.includes(size)
+                            ? 'bg-blue-600 text-white border-blue-600'
+                            : 'bg-white text-gray-700 border-gray-300 hover:border-blue-600'
+                        }`}
+                      >
+                        {size}
+                      </button>
                     ))}
                   </div>
-                  <span className="text-gray-500">(2)</span>
-                </li>
-                <li className="flex items-center">
-                  <div className="flex text-yellow-400 mr-2">
-                    {'★★★☆☆'.split('').map((star, i) => (
-                      <span key={i}>{star}</span>
+                </div>
+              )}
+
+              {/* Brands */}
+              {allBrands.length > 0 && (
+                <div className="mb-6">
+                  <h4 className="font-medium text-gray-900 mb-3">Brands</h4>
+                  <div className="space-y-2">
+                    {allBrands.map(brand => (
+                      <label key={brand} className="flex items-center">
+                        <input
+                          type="checkbox"
+                          checked={filters.brands.includes(brand)}
+                          onChange={() => handleFilterChange('brands', brand)}
+                          className="mr-2"
+                        />
+                        <span className="text-sm text-gray-700">{brand}</span>
+                      </label>
                     ))}
                   </div>
-                  <span className="text-gray-500">(1)</span>
-                </li>
-              </ul>
+                </div>
+              )}
+
+              {/* Price Range */}
+              <div>
+                <h4 className="font-medium text-gray-900 mb-3">Price Range</h4>
+                <div className="space-y-2">
+                  <input
+                    type="range"
+                    min="0"
+                    max="500"
+                    value={filters.priceRange[1]}
+                    onChange={(e) => setFilters(prev => ({
+                      ...prev,
+                      priceRange: [0, parseInt(e.target.value)]
+                    }))}
+                    className="w-full"
+                  />
+                  <div className="flex justify-between text-sm text-gray-600">
+                    <span>$0</span>
+                    <span>${filters.priceRange[1]}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Main Content */}
-          <div className="lg:w-3/4">
-            {/* Toolbar */}
-            <div className="flex items-center justify-between mb-6 pb-4 border-b">
-              <div className="text-sm text-gray-600">
-                Showing 1-9 results
+          {/* Products Grid */}
+          <div className="flex-1">
+            {filteredProducts.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-gray-500 text-lg">No products found matching your criteria.</p>
               </div>
-              
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-2">
-                  <button 
-                    onClick={() => setViewMode('grid')}
-                    className={`p-2 ${viewMode === 'grid' ? 'text-blue-600' : 'text-gray-400'}`}
-                  >
-                    <Grid className="h-4 w-4" />
-                  </button>
-                  <button 
-                    onClick={() => setViewMode('list')}
-                    className={`p-2 ${viewMode === 'list' ? 'text-blue-600' : 'text-gray-400'}`}
-                  >
-                    <List className="h-4 w-4" />
-                  </button>
-                </div>
-                
-                <select 
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="border border-gray-300 rounded px-3 py-1 text-sm"
-                >
-                  <option value="default">Default sorting</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="rating">Average Rating</option>
-                </select>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredProducts.map(product => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onAddToCart={onAddToCart}
+                  />
+                ))}
               </div>
-            </div>
-
-            {/* Products Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {categoryProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onAddToCart={addToCart}
-                />
-              ))}
-            </div>
+            )}
           </div>
         </div>
       </div>

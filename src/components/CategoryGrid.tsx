@@ -1,15 +1,15 @@
-import { useNavigate } from 'react-router-dom';
 import type { Category } from '../types';
 
 interface CategoryGridProps {
   categories: Category[];
+  onCategoryClick?: (categoryName: string) => void;
 }
 
-export const CategoryGrid = ({ categories }: CategoryGridProps) => {
-  const navigate = useNavigate();
-
+export const CategoryGrid = ({ categories, onCategoryClick }: CategoryGridProps) => {
   const handleCategoryClick = (categoryName: string) => {
-    navigate(`/category/${categoryName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`);
+    if (onCategoryClick) {
+      onCategoryClick(categoryName);
+    }
   };
 
   return (

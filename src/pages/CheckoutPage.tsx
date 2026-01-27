@@ -2,19 +2,32 @@ import { useState } from 'react';
 import { ChevronRight, Info, Minus, Plus } from 'lucide-react';
 import { Header } from '../components/Header';
 import { StickyNav } from '../components/StickyNav';
+import type { CartItem } from '../types';
 
 interface CheckoutPageProps {
   cartItemsCount?: number;
   onCartClick?: () => void;
   onSearch?: (query: string) => void;
   onLoginClick?: () => void;
+  cartItems?: CartItem[];
+  onUpdateQuantity?: (productId: number, quantity: number) => void;
+  totalPrice?: number;
+  onHomeClick?: () => void;
+  onShopClick?: () => void;
+  onCheckoutClick?: () => void;
 }
 
 export const CheckoutPage = ({ 
   cartItemsCount = 0, 
   onCartClick = () => {}, 
   onSearch = () => {}, 
-  onLoginClick = () => {} 
+  onLoginClick = () => {},
+  cartItems = [],
+  onUpdateQuantity = () => {},
+  totalPrice = 0,
+  onHomeClick = () => {},
+  onShopClick = () => {},
+  onCheckoutClick = () => {}
 }: CheckoutPageProps) => {
   const [formData, setFormData] = useState({
     firstName: '',
@@ -42,9 +55,8 @@ export const CheckoutPage = ({
     });
   };
 
-  const productPrice = 49.00;
-  const subtotal = productPrice * quantity;
   const shipping = 5.00;
+  const subtotal = totalPrice;
   const total = subtotal + shipping;
 
   return (
@@ -54,11 +66,17 @@ export const CheckoutPage = ({
         onCartClick={onCartClick}
         onSearch={onSearch}
         onLoginClick={onLoginClick}
+        onHomeClick={onHomeClick}
+        onShopClick={onShopClick}
+        onCheckoutClick={onCheckoutClick}
       />
       
       <StickyNav
         cartItemsCount={cartItemsCount}
         onCartClick={onCartClick}
+        onHomeClick={onHomeClick}
+        onShopClick={onShopClick}
+        onCheckoutClick={onCheckoutClick}
       />
       
       <div className="bg-gray-50">
@@ -284,32 +302,40 @@ export const CheckoutPage = ({
                   <span>SUBTOTAL</span>
                 </div>
 
-                <div className="flex items-center space-x-3">
-                  <img 
-                    src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=60&h=60&fit=crop" 
-                    alt="Navy Blue Silver White Multifunction Analog Watch" 
-                    className="w-12 h-12 object-cover rounded"
-                  />
-                  <div className="flex-1">
-                    <p className="text-sm text-gray-800">Navy Blue Silver White Multifunction Analog Watch</p>
-                    <div className="flex items-center space-x-2 mt-1">
-                      <button 
-                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                        className="w-6 h-6 flex items-center justify-center border rounded"
-                      >
-                        <Minus className="h-3 w-3" />
-                      </button>
-                      <span className="text-sm">{quantity}</span>
-                      <button 
-                        onClick={() => setQuantity(quantity + 1)}
-                        className="w-6 h-6 flex items-center justify-center border rounded"
-                      >
-                        <Plus className="h-3 w-3" />
-                      </button>
-                    </div>
+                {cartItems.length === 0 ? (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">Your cart is empty</p>
                   </div>
-                  <span className="text-sm font-medium">${subtotal.toFixed(2)}</span>
-                </div>
+                ) : (
+                  cartItems.map((item) => (
+                    <div key={item.id} className="flex items-center space-x-3">
+                      <img 
+                        src={item.image} 
+                        alt={item.name} 
+                        className="w-12 h-12 object-cover rounded"
+                      />
+                      <div className="flex-1">
+                        <p className="text-sm text-gray-800">{item.name}</p>
+                        <div className="flex items-center space-x-2 mt-1">
+                          <button 
+                            onClick={() => onUpdateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                            className="w-6 h-6 flex items-center justify-center border rounded"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="text-sm">{item.quantity}</span>
+                          <button 
+                            onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                            className="w-6 h-6 flex items-center justify-center border rounded"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                      <span className="text-sm font-medium">${(item.price * item.quantity).toFixed(2)}</span>
+                    </div>
+                  ))
+                )}
 
                 <div className="border-t pt-4 space-y-2">
                   <div className="flex justify-between text-sm">
