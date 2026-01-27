@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { User, Heart, ShoppingCart, ChevronDown } from 'lucide-react';
 import { LoginModal } from './LoginModal';
+import { useAuth } from '../contexts/AuthContext';
 
 interface StickyNavProps {
   cartItemsCount: number;
@@ -11,8 +12,10 @@ interface StickyNavProps {
 }
 
 export const StickyNav = ({ cartItemsCount, onCartClick, onHomeClick, onShopClick, onCheckoutClick }: StickyNavProps) => {
+  const { isAuthenticated, user, logout } = useAuth();
   const [isVisible, setIsVisible] = useState(false);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [showUserDropdown, setShowUserDropdown] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -67,16 +70,48 @@ export const StickyNav = ({ cartItemsCount, onCartClick, onHomeClick, onShopClic
 
             {/* Right Side */}
             <div className="flex items-center space-x-4">
-              <button 
-                onClick={() => setIsLoginModalOpen(true)}
-                className="flex items-center space-x-2 hover:text-blue-200"
-              >
-                <User className="h-5 w-5" />
-                <div className="text-left hidden lg:block">
-                  <div className="text-xs">HELLO,</div>
-                  <div className="text-sm font-semibold">SIGN IN</div>
+              {isAuthenticated ? (
+                <div className="relative">
+                  <button 
+                    onClick={() => setShowUserDropdown(!showUserDropdown)}
+                    className="flex items-center space-x-2 hover:text-blue-200"
+                  >
+                    <User className="h-5 w-5" />
+                    <div className="text-left hidden lg:block">
+                      <div className="text-xs">HELLO,</div>
+                      <div className="text-sm font-semibold">{user?.email?.split('@')[0]?.toUpperCase()}</div>
+                    </div>
+                    <ChevronDown className="h-4 w-4" />
+                  </button>
+                  {showUserDropdown && (
+                    <div className="absolute top-full right-0 mt-1 bg-white text-gray-800 rounded shadow-lg z-50 min-w-40">
+                      <button className="block w-full text-left px-3 py-2 hover:bg-gray-100">
+                        Profile
+                      </button>
+                      <button className="block w-full text-left px-3 py-2 hover:bg-gray-100">
+                        Orders
+                      </button>
+                      <button 
+                        onClick={logout}
+                        className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </button>
+              ) : (
+                <button 
+                  onClick={() => setIsLoginModalOpen(true)}
+                  className="flex items-center space-x-2 hover:text-blue-200"
+                >
+                  <User className="h-5 w-5" />
+                  <div className="text-left hidden lg:block">
+                    <div className="text-xs">HELLO,</div>
+                    <div className="text-sm font-semibold">SIGN IN</div>
+                  </div>
+                </button>
+              )}
               
               <div className="flex items-center space-x-1">
                 <Heart className="h-5 w-5" />

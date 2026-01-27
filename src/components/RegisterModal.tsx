@@ -1,17 +1,22 @@
 import { useState, useEffect } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
+import { authAPI, setAuthToken } from '../services/api';
+import { useNotification } from '../contexts/NotificationContext';
 
 interface RegisterModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSwitchToLogin?: () => void;
+  onRegisterSuccess?: () => void;
 }
 
-export const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }: RegisterModalProps) => {
+export const RegisterModal = ({ isOpen, onClose, onSwitchToLogin, onRegisterSuccess }: RegisterModalProps) => {
+  const { addNotification } = useNotification();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isVisible, setIsVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -24,6 +29,27 @@ export const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }: RegisterModa
     setTimeout(() => {
       onClose();
     }, 200);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      const response = await authAPI.register(email, password);
+      setAuthToken(response.token);
+      addNotification('Registration successful! Welcome email sent to your inbox.', 'success');
+      onRegisterSuccess?.();
+      setTimeout(() => {
+        handleClose();
+        setEmail('');
+        setPassword('');
+      }, 1000);
+    } catch (err) {
+      addNotification(err instanceof Error ? err.message : 'Registration failed', 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -51,36 +77,45 @@ export const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }: RegisterModa
           </button>
 
           <div className="mt-6 md:mt-8">
-            <div className="mb-4 md:mb-6">
-              <input
-                type="email"
-                placeholder="Enter Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm md:text-base"
-              />
-            </div>
+            <form onSubmit={handleSubmit}>
+              <div className="mb-4 md:mb-6">
+                <input
+                  type="email"
+                  placeholder="Enter Email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm md:text-base"
+                  required
+                />
+              </div>
 
-            <div className="mb-4 md:mb-6 relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-12 text-sm md:text-base"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 p-2 bg-blue-600 text-white rounded"
+              <div className="mb-4 md:mb-6 relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-12 text-sm md:text-base"
+                  required
+                  minLength={6}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 p-2 bg-blue-600 text-white rounded"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+
+              <button 
+                type="submit"
+                disabled={isLoading}
+                className="w-full bg-blue-600 text-white py-3 rounded font-medium hover:bg-blue-700 transition-colors text-sm md:text-base disabled:opacity-50"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {isLoading ? 'Creating Account...' : 'CREATE ACCOUNT'}
               </button>
-            </div>
-
-            <button className="w-full bg-blue-600 text-white py-3 rounded font-medium hover:bg-blue-700 transition-colors text-sm md:text-base">
-              CREATE ACCOUNT
-            </button>
+            </form>
 
             <div className="text-center mt-6">
               <p className="text-gray-600 text-sm md:text-base">

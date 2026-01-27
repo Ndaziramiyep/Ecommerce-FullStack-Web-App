@@ -9,10 +9,12 @@ import { ProductFilters } from './components/ProductFilters';
 import { SignupModal } from './components/SignupModal';
 import { LoginModal } from './components/LoginModal';
 import { RegisterModal } from './components/RegisterModal';
+import { NotificationContainer } from './components/NotificationContainer';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { CategoryPage } from './pages/CategoryPage';
 import { useCart } from './hooks/useCart';
 import { products, categories } from './data/products';
+import { getAuthToken, removeAuthToken, userAPI } from './services/api';
 
 const footerLinks = {
   quickLinks: [
@@ -40,6 +42,8 @@ function App() {
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState('home');
   const [currentCategory, setCurrentCategory] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState(null);
   const [filters, setFilters] = useState({
     category: '',
     priceRange: [0, 1000] as [number, number],
@@ -54,6 +58,36 @@ function App() {
     getTotalPrice,
     getTotalItems
   } = useCart();
+
+  // Check authentication on app load
+  useEffect(() => {
+    const token = getAuthToken();
+    if (token) {
+      setIsAuthenticated(true);
+      // Optionally fetch user profile
+      userAPI.getProfile().then(setUser).catch(() => {
+        removeAuthToken();
+        setIsAuthenticated(false);
+      });
+    }
+  }, []);
+
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+    userAPI.getProfile().then(setUser).catch(console.error);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await userAPI.logout();
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      removeAuthToken();
+      setIsAuthenticated(false);
+      setUser(null);
+    }
+  };
 
   // Show signup modal after 10 seconds
   useEffect(() => {
@@ -346,6 +380,7 @@ function App() {
           setIsLoginModalOpen(false);
           setIsRegisterModalOpen(true);
         }}
+        onLoginSuccess={handleLoginSuccess}
       />
 
       <RegisterModal
@@ -355,7 +390,10 @@ function App() {
           setIsRegisterModalOpen(false);
           setIsLoginModalOpen(true);
         }}
+        onRegisterSuccess={handleLoginSuccess}
       />
+      
+      <NotificationContainer />
     </div>
   );
 }

@@ -1,18 +1,23 @@
 import { useState, useEffect } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
+import { authAPI, setAuthToken } from '../services/api';
+import { useNotification } from '../contexts/NotificationContext';
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSwitchToRegister?: () => void;
+  onLoginSuccess?: () => void;
 }
 
-export const LoginModal = ({ isOpen, onClose, onSwitchToRegister }: LoginModalProps) => {
+export const LoginModal = ({ isOpen, onClose, onSwitchToRegister, onLoginSuccess }: LoginModalProps) => {
+  const { addNotification } = useNotification();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -25,6 +30,25 @@ export const LoginModal = ({ isOpen, onClose, onSwitchToRegister }: LoginModalPr
     setTimeout(() => {
       onClose();
     }, 200);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      const response = await authAPI.login(email, password);
+      setAuthToken(response.token);
+      addNotification('Login successful! Welcome back.', 'success');
+      onLoginSuccess?.();
+      handleClose();
+      setEmail('');
+      setPassword('');
+    } catch (err) {
+      addNotification(err instanceof Error ? err.message : 'Login failed', 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -53,51 +77,59 @@ export const LoginModal = ({ isOpen, onClose, onSwitchToRegister }: LoginModalPr
           </button>
 
           <div className="mt-6 md:mt-8">
-            <div className="mb-4 md:mb-6">
-              <input
-                type="email"
-                placeholder="Enter Username/Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm md:text-base"
-              />
-            </div>
-
-            <div className="mb-4 md:mb-6 relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-12 text-sm md:text-base"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 p-2 bg-blue-600 text-white rounded"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 md:mb-6 gap-2">
-              <label className="flex items-center">
+            <form onSubmit={handleSubmit}>
+              <div className="mb-4 md:mb-6">
                 <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="mr-2"
+                  type="email"
+                  placeholder="Enter Username/Email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm md:text-base"
+                  required
                 />
-                <span className="text-blue-600 text-sm md:text-base">Remember me</span>
-              </label>
-              <a href="#" className="text-blue-600 hover:underline text-sm md:text-base">
-                Lost your password?
-              </a>
-            </div>
+              </div>
 
-            <button className="w-full bg-blue-600 text-white py-3 rounded font-medium hover:bg-blue-700 transition-colors text-sm md:text-base">
-              LOG IN
-            </button>
+              <div className="mb-4 md:mb-6 relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent pr-12 text-sm md:text-base"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 p-2 bg-blue-600 text-white rounded"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 md:mb-6 gap-2">
+                <label className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="mr-2"
+                  />
+                  <span className="text-blue-600 text-sm md:text-base">Remember me</span>
+                </label>
+                <a href="#" className="text-blue-600 hover:underline text-sm md:text-base">
+                  Lost your password?
+                </a>
+              </div>
+
+              <button 
+                type="submit"
+                disabled={isLoading}
+                className="w-full bg-blue-600 text-white py-3 rounded font-medium hover:bg-blue-700 transition-colors text-sm md:text-base disabled:opacity-50"
+              >
+                {isLoading ? 'Logging in...' : 'LOG IN'}
+              </button>
+            </form>
 
             {/* Register Link */}
             <div className="text-center mt-6">

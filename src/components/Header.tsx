@@ -1,5 +1,6 @@
-import { ShoppingCart, User, Menu, ChevronDown, Search, Heart, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { ShoppingCart, User, Menu, ChevronDown, Search, Heart, Plus } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 interface HeaderProps {
   cartItemsCount: number;
@@ -12,10 +13,12 @@ interface HeaderProps {
 }
 
 export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick, onHomeClick, onShopClick, onCheckoutClick }: HeaderProps) => {
+  const { isAuthenticated, user, logout } = useAuth();
   const [currency, setCurrency] = useState('$ Dollar (US)');
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('menu');
+  const [showUserDropdown, setShowUserDropdown] = useState(false);
 
   return (
     <>
@@ -139,16 +142,48 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick, on
             </div>
 
             <div className="flex items-center space-x-6">
-              <button 
-                onClick={onLoginClick}
-                className="flex items-center space-x-2 bg-blue-700 px-4 py-2 rounded hover:bg-blue-800 transition-colors"
-              >
-                <User className="h-5 w-5" />
-                <div className="text-left">
-                  <div className="text-xs">HELLO,</div>
-                  <div className="text-sm font-semibold">SIGN IN</div>
+              {isAuthenticated ? (
+                <div className="relative">
+                  <button 
+                    onClick={() => setShowUserDropdown(!showUserDropdown)}
+                    className="flex items-center space-x-2 bg-blue-700 px-4 py-2 rounded hover:bg-blue-800 transition-colors"
+                  >
+                    <User className="h-5 w-5" />
+                    <div className="text-left">
+                      <div className="text-xs">HELLO,</div>
+                      <div className="text-sm font-semibold">{user?.email?.split('@')[0]?.toUpperCase()}</div>
+                    </div>
+                    <ChevronDown className="h-4 w-4" />
+                  </button>
+                  {showUserDropdown && (
+                    <div className="absolute top-full right-0 mt-1 bg-white text-gray-800 rounded shadow-lg z-50 min-w-40">
+                      <button className="block w-full text-left px-3 py-2 hover:bg-gray-100">
+                        Profile
+                      </button>
+                      <button className="block w-full text-left px-3 py-2 hover:bg-gray-100">
+                        Orders
+                      </button>
+                      <button 
+                        onClick={logout}
+                        className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600"
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </button>
+              ) : (
+                <button 
+                  onClick={onLoginClick}
+                  className="flex items-center space-x-2 bg-blue-700 px-4 py-2 rounded hover:bg-blue-800 transition-colors"
+                >
+                  <User className="h-5 w-5" />
+                  <div className="text-left">
+                    <div className="text-xs">HELLO,</div>
+                    <div className="text-sm font-semibold">SIGN IN</div>
+                  </div>
+                </button>
+              )}
               
               <div className="flex items-center space-x-1">
                 <Heart className="h-6 w-6" />
@@ -218,16 +253,31 @@ export const Header = ({ cartItemsCount, onCartClick, onSearch, onLoginClick, on
           <div className="fixed left-0 top-0 h-full w-80 bg-white">
             {/* Login Section */}
             <div className="bg-blue-600 text-white p-4">
-              <button 
-                onClick={onLoginClick}
-                className="flex items-center justify-between w-full"
-              >
-                <div className="flex items-center space-x-2">
-                  <User className="h-5 w-5" />
-                  <span className="font-medium">Login/Signup</span>
+              {isAuthenticated ? (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <User className="h-5 w-5" />
+                    <span className="font-medium">{user?.email}</span>
+                  </div>
+                  <button 
+                    onClick={logout}
+                    className="text-sm bg-blue-700 px-3 py-1 rounded hover:bg-blue-800"
+                  >
+                    Logout
+                  </button>
                 </div>
-                <ChevronDown className="h-4 w-4 rotate-90" />
-              </button>
+              ) : (
+                <button 
+                  onClick={onLoginClick}
+                  className="flex items-center justify-between w-full"
+                >
+                  <div className="flex items-center space-x-2">
+                    <User className="h-5 w-5" />
+                    <span className="font-medium">Login/Signup</span>
+                  </div>
+                  <ChevronDown className="h-4 w-4 rotate-90" />
+                </button>
+              )}
             </div>
             
             {/* Menu Tabs */}
